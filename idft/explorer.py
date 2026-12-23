@@ -114,6 +114,9 @@ def llm_report(data: dict, stats: dict) -> str:
     return out["report_markdown"]
 
 
+_MIN_DAILY = {"뉴스 기사": 0.5, "위키백과": 20}  # same noise floors as the weekly analysis
+
+
 def rule_report(data: dict, stats: dict) -> str:
     L = [f"## {data['term']} 요약 (규칙 기반)", ""]
     for label, st in stats.items():
@@ -121,6 +124,9 @@ def rule_report(data: dict, stats: dict) -> str:
         if "cur" in st:
             base = "없음" if st.get("base") is None else f"{st['base']:.1f}"
             chg = "계산 불가(이전 값 0)" if g is None else f"{g * 100:+.0f}%"
+            floor = _MIN_DAILY.get(label, 0)
+            if max(st.get("cur") or 0, st.get("base") or 0) < floor:
+                chg = f"양이 적어 변화율 생략(하루 {floor} 미만)"
             L.append(f"- **{label}**: 최근 7일 평균 {st['cur']:.1f}, 이전 평균 {base} → {chg}")
         else:
             chg = "계산 불가" if g is None else f"{g * 100:+.0f}%"
