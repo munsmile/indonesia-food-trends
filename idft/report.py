@@ -79,8 +79,15 @@ def render(table, ranked, up, down, spikes, expl, cands, cov, ws, we, top_n) -> 
         for t in ev["trending"]:
             if t["url"]:
                 titles[t["url"]] = f"{t['date']} {t['title']}".replace("[", "(").replace("]", ")")
+    from . import llm
+    if expl["by"] == "claude":
+        by = "Claude"
+    elif llm.last_error or llm._disabled_reason:
+        by = f"규칙 기반 (Claude 호출 실패: {(llm.last_error or llm._disabled_reason).split(' (request_id')[0][:160]})"
+    else:
+        by = "규칙 기반(LLM 미사용)"
     L = [f"# 인도네시아 음식 트렌드 주간 리포트 ({ws:%Y-%m-%d} ~ {we:%Y-%m-%d})", "",
-         f"생성: {now_wib():%Y-%m-%d %H:%M} WIB · 원인 분석: {'Claude' if expl['by'] == 'claude' else '규칙 기반(LLM 미사용)'}", ""]
+         f"생성: {now_wib():%Y-%m-%d %H:%M} WIB · 원인 분석: {by}", ""]
     L += ["## 1. 이번 주 요약", ""]
     if expl.get("overview_ko"):
         L += [expl["overview_ko"], ""]

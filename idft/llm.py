@@ -10,6 +10,7 @@ from .config import settings
 
 log = logging.getLogger(__name__)
 _disabled_reason: str | None = None
+last_error: str | None = None  # most recent failure, shown in the report header
 
 
 class LLMUnavailable(RuntimeError):
@@ -22,6 +23,21 @@ def enabled() -> bool:
 
 def ask_json(system: str, prompt: str, schema: dict, max_tokens: int = 16000, effort: str | None = None) -> dict:
     """Call Claude with a JSON-schema constrained answer. Raises LLMUnavailable if it cannot be used."""
+    global last_error
+    try:
+        return _ask_json(system, prompt, schema, max_tokens, effort)
+    except LLMUnavailable as e:
+        last_error = str(e)
+        raise
+
+
+def check() -> str:
+    """Tiny call to verify the key works (python -m idft check-llm)."""
+    out = ask_json("Reply with ok=true.", "ping", obj({"ok": {"type": "boolean"}}), max_tokens=2000, effort="low")
+    return f"Claude API OK ({settings()['llm'].get('model')}): {out}"
+
+
+def _ask_json(system: str, prompt: str, schema: dict, max_tokens: int, effort: str | None) -> dict:
     global _disabled_reason
     if not enabled():
         raise LLMUnavailable(_disabled_reason or "LLM disabled in settings")

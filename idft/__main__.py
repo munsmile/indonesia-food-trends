@@ -31,6 +31,7 @@ def main(argv=None) -> int:
     sub.add_parser("candidates", help="신규 음식 후보 보기")
     sub.add_parser("status", help="최근 수집 현황")
     sub.add_parser("dashboard", help="대시보드 실행")
+    sub.add_parser("check-llm", help="Claude API 키 확인")
     sub.add_parser("export-site", help="GitHub Pages용 정적 사이트(site/) 생성")
     e = sub.add_parser("explore", help="임의 키워드 즉석 분석 후 저장 (사이트에 게시)")
     e.add_argument("term")
@@ -103,6 +104,15 @@ def main(argv=None) -> int:
 
     if a.cmd == "dashboard":
         return subprocess.call([sys.executable, "-m", "streamlit", "run", str(ROOT / "dashboard" / "app.py")])
+
+    if a.cmd == "check-llm":
+        from . import llm
+        try:
+            print(llm.check())
+            return 0
+        except llm.LLMUnavailable as e:
+            print(f"Claude API 사용 불가: {e}")
+            return 1
 
     if a.cmd == "export-site":
         from . import export

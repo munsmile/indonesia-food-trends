@@ -10,10 +10,16 @@ case "${1:-}" in
   pull)
     if gh release download "$TAG" -p "$ASSET" -O "$ASSET" --clobber 2>/dev/null; then
       tar xzf "$ASSET" && echo "state restored: $(du -h data/idft.sqlite3 | cut -f1)"
+    elif gh release view "$TAG" >/dev/null 2>&1; then
+      echo "release '$TAG' exists but download failed; refusing to continue with an empty DB" >&2
+      exit 1
     else
       echo "no state yet, starting with an empty DB"
-    fi ;;
+    fi
+    touch .state_pulled ;;
   push)
+    # never overwrite the stored DB unless this run started from it
+    [ -f .state_pulled ] || { echo "state was not pulled in this run; not uploading" >&2; exit 1; }
     python - <<'PY'
 import sqlite3
 c = sqlite3.connect("data/idft.sqlite3")

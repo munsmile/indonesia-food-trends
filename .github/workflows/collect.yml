@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: "collect = 수집, report = 주간 리포트, export = 사이트만 다시 생성"
+        description: "collect = 수집, report = 주간 리포트, export = 사이트만 다시 생성, check-llm = Claude 키 확인"
         type: choice
-        options: [collect, report, export]
+        options: [collect, report, export, check-llm]
         default: collect
 
 permissions:
@@ -22,7 +22,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check-llm:
+    if: inputs.task == 'check-llm'
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e .
+      - run: python -m idft check-llm
+
   run:
+    if: inputs.task != 'check-llm'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment:
