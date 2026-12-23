@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+data/
+*.pyc
+.pytest_cache/
+site/
+reports/
+config/keywords_custom.yaml
+state.tar.gz
+.DS_Store

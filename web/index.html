@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인도네시아 음식 트렌드</title>
+<meta name="description" content="인도네시아 음식 트렌드: Google 검색·뉴스·위키백과·YouTube 기반 주간 순위와 원인 분석">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a href="#overview" class="brand">🇮🇩 인도네시아 음식 트렌드</a>
+    <span id="updated" class="muted small"></span>
+  </div>
+  <nav class="wrap tabs" id="tabs">
+    <a href="#overview" data-tab="overview">개요</a>
+    <a href="#keyword" data-tab="keyword">키워드 분석</a>
+    <a href="#reports" data-tab="reports">주간 리포트</a>
+    <a href="#candidates" data-tab="candidates">급상승·신규 후보</a>
+    <a href="#status" data-tab="status">수집 현황</a>
+  </nav>
+</header>
+<main class="wrap" id="view"><p class="muted">불러오는 중…</p></main>
+<footer class="wrap muted small foot">
+  데이터: Google Trends(pytrends), Google 인기 검색어·뉴스 RSS, 위키백과 조회수, YouTube Data API. 신호는 관심도의 변화이며 판매량이 아닙니다.
+  · 수집·분석은 GitHub Actions가 하루 4회 실행합니다.
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+[project]
+name = "idft"
+version = "0.1.0"
+description = "Indonesia Food Trends: collect, analyse and report Indonesian food trends"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=1.0",
+    "pytrends>=4.9.2",
+    "requests>=2.31",
+    "feedparser>=6.0",
+    "pandas>=2.1",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+# local Streamlit dashboard only; GitHub Actions / Pages do not need it
+dashboard = ["streamlit>=1.40", "plotly>=5.20"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["idft", "idft.collectors"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

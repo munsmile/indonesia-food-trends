@@ -1,0 +1,64 @@
+name: collect
+# 하루 4회 수집 (WIB 07·12·17·22시 = UTC 00·05·10·15시), 월요일 08:00 WIB 주간 리포트, 매번 사이트 갱신
+on:
+  schedule:
+    - cron: "0 0,5,10,15 * * *"
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "collect = 수집, report = 주간 리포트, export = 사이트만 다시 생성"
+        type: choice
+        options: [collect, report, export]
+        default: collect
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: state
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      TASK: ${{ github.event.schedule == '0 1 * * 1' && 'report' || inputs.task || 'collect' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e .
+      - run: scripts/state.sh pull
+      - name: collect
+        if: env.TASK == 'collect'
+        run: python -m idft collect
+      - name: weekly report
+        if: env.TASK == 'report'
+        run: python -m idft report
+      - run: python -m idft export-site
+      - run: scripts/state.sh push
+      - uses: actions/upload-artifact@v4
+        with:
+          name: state-backup-${{ github.run_id }}
+          path: state.tar.gz
+          retention-days: 14
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

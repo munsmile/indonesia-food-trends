@@ -1,0 +1,67 @@
+name: request
+# 사이트의 "분석 요청" / "추적 요청" 버튼이 만드는 이슈를 처리합니다.
+#   제목 "분석: 키워드"  -> 즉석 분석 후 사이트에 게시
+#   제목 "추적: 키워드"  -> 추적 목록에 추가하고 바로 수집
+# 저장소 소유자가 만든 이슈만 실행합니다 (API 비용·남용 방지).
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "예: 분석: cromboloni"
+        required: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  issues: write
+
+concurrency:
+  group: state
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.issue.user.login == github.repository_owner &&
+       (startsWith(github.event.issue.title, '분석:') || startsWith(github.event.issue.title, '추적:')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      TITLE: ${{ github.event.issue.title || inputs.title }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e .
+      - run: scripts/state.sh pull
+      - name: handle request
+        run: |
+          SITE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          python -m idft request "$TITLE" --comment-file comment.md --site-url "$SITE"
+      - run: python -m idft export-site
+      - run: scripts/state.sh push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      - name: reply on issue
+        if: always() && env.ISSUE != ''
+        run: |
+          [ -f comment.md ] || echo "처리 중 오류가 났습니다. Actions 로그를 확인하세요: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" > comment.md
+          gh issue comment "$ISSUE" --body-file comment.md
+          gh issue close "$ISSUE"

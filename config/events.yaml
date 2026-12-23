@@ -1,0 +1,19 @@
+# 인도네시아 시즌/이벤트 달력 (계절성 효과를 걸러내기 위한 기준)
+# 이슬람 명절 날짜는 달 관측에 따라 1~2일 바뀔 수 있습니다. 정부(SKB 3 Menteri) 공식 일정으로 매년 확인하세요.
+# foods: 이 기간에 수요가 늘어나는 음식 id (keywords.yaml의 id). lead_days: 시작일 며칠 전부터 영향이 나타나는지
+events:
+  - {name: "Imlek (설)",            start: 2026-02-17, end: 2026-02-17, lead_days: 10, foods: [kue-keranjang, bakmi, lumpia]}
+  - {name: "Ramadan",              start: 2026-02-18, end: 2026-03-19, lead_days: 7,  foods: [kolak, es-buah, takjil, kurma, gorengan, es-cendol]}
+  - {name: "Idul Fitri (르바란)",   start: 2026-03-20, end: 2026-03-21, lead_days: 14, foods: [ketupat, opor-ayam, rendang, nastar, kastengel, lontong, sayur-labu, putri-salju]}
+  - {name: "Idul Adha",            start: 2026-05-27, end: 2026-05-27, lead_days: 7,  foods: [sate, gulai, tongseng, sop-buntut, rendang]}
+  - {name: "방학 시즌",             start: 2026-06-27, end: 2026-07-12, lead_days: 0,  foods: []}
+  - {name: "HUT RI (독립기념일)",    start: 2026-08-17, end: 2026-08-17, lead_days: 3,  foods: [tumpeng, nasi-kuning]}
+  - {name: "Natal (성탄절)",        start: 2026-12-25, end: 2026-12-25, lead_days: 21, foods: [nastar, kastengel, putri-salju]}
+  - {name: "Tahun Baru (새해)",     start: 2026-12-31, end: 2027-01-01, lead_days: 5,  foods: [ikan-bakar, ayam-bakar, sate, jagung-bakar]}
+  - {name: "Imlek (설)",            start: 2027-02-06, end: 2027-02-06, lead_days: 10, foods: [kue-keranjang, bakmi, lumpia]}
+  - {name: "Ramadan",              start: 2027-02-08, end: 2027-03-09, lead_days: 7,  foods: [kolak, es-buah, takjil, kurma, gorengan, es-cendol]}
+  - {name: "Idul Fitri (르바란)",   start: 2027-03-10, end: 2027-03-11, lead_days: 14, foods: [ketupat, opor-ayam, rendang, nastar, kastengel, lontong, putri-salju]}
+  - {name: "Idul Adha",            start: 2027-05-17, end: 2027-05-17, lead_days: 7,  foods: [sate, gulai, tongseng, sop-buntut, rendang]}
+  - {name: "HUT RI (독립기념일)",    start: 2027-08-17, end: 2027-08-17, lead_days: 3,  foods: [tumpeng, nasi-kuning]}
+  - {name: "Natal (성탄절)",        start: 2027-12-25, end: 2027-12-25, lead_days: 21, foods: [nastar, kastengel, putri-salju]}
+  - {name: "Tahun Baru (새해)",     start: 2027-12-31, end: 2028-01-01, lead_days: 5,  foods: [ikan-bakar, ayam-bakar, sate, jagung-bakar]}

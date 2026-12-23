@@ -1,0 +1,80 @@
+# 인도네시아 음식 트렌드 분석 설정
+# 시간은 모두 인도네시아 서부 표준시(WIB, Asia/Jakarta) 기준입니다.
+timezone: Asia/Jakarta
+
+schedule:
+  # 하루 수집 횟수 = 이 목록의 길이 (2~5개 권장)
+  collect_times_wib: ["07:00", "12:00", "17:00", "22:00"]
+  # 주간 리포트: 월요일(0) 08:00 WIB에 지난주(월~일) 리포트 생성
+  weekly_report_wib: {weekday: 0, time: "08:00"}
+
+http:
+  user_agent: "idft-food-trend-research/0.1 (personal research; python-requests)"
+  timeout: 30
+
+# frequency: each_run = 예약된 모든 수집 시간마다 / daily = 하루 1번 (원천 데이터가 일 단위로만 바뀌는 소스)
+sources:
+  google_trends:          # Google 검색 관심도 (pytrends, 비공식)
+    enabled: true
+    frequency: daily
+    anchor: "nasi goreng"   # 모든 묶음에 넣는 기준 키워드 (묶음 간 비교용)
+    category: 71            # Google Trends 카테고리 71 = Food & Drink
+    timeframe: "today 3-m"  # 최근 90일, 일 단위
+    sleep_seconds: [6, 12]
+    discovery_seeds: ["resep", "makanan viral", "kuliner viral", "jajanan"]
+  google_trending:        # Google 실시간 인기 검색어 (RSS)
+    enabled: true
+    frequency: each_run
+    geo: ID
+  wikipedia:              # 인도네시아어 위키백과 조회수 (Wikimedia API)
+    enabled: true
+    frequency: daily
+    days: 60
+  news:                   # Google News RSS (인도네시아어)
+    enabled: true
+    frequency: each_run
+    window: "2d"
+    sleep_seconds: 1.0
+    discovery_queries: ["kuliner viral", "makanan viral", "resep viral", "jajanan viral", "minuman viral"]
+  youtube_search:         # YouTube Data API: 키워드별 최근 7일 영상 (YOUTUBE_API_KEY 필요)
+    enabled: true
+    frequency: daily
+    days: 7
+  youtube_popular:        # YouTube 인도네시아 인기 동영상 (YOUTUBE_API_KEY 필요)
+    enabled: true
+    frequency: each_run
+  instagram:              # Instagram Graph API 해시태그 (비즈니스 계정 토큰 필요, 7일에 해시태그 30개 제한)
+    enabled: false
+    frequency: daily
+    graph_version: "v22.0"
+    max_hashtags: 30
+    max_pages: 4
+
+analysis:
+  # 종합 지수에 쓰는 지표. key = "<source>:<metric>"
+  # min_daily: 하루 평균이 이보다 작으면 해당 지표의 변화율을 신뢰하지 않음(노이즈)
+  # zero_fill: 기록이 없는 날을 0으로 볼지 (건수형 지표)
+  metrics:
+    - {key: "google_trends:interest",   label: "Google 검색",       weight: 2.0, min_daily: 3,    zero_fill: false}
+    - {key: "news:articles",            label: "뉴스 기사",         weight: 1.0, min_daily: 0.5,  zero_fill: true}
+    - {key: "youtube_search:views",     label: "YouTube 7일 조회수", weight: 1.0, min_daily: 5000, zero_fill: false}
+    - {key: "youtube_search:new_videos", label: "YouTube 신규 영상", weight: 0.5, min_daily: 3,    zero_fill: false}
+    - {key: "instagram:recent_media",   label: "Instagram 24h 게시물", weight: 1.0, min_daily: 5, zero_fill: false}
+    - {key: "manual:tiktok_views_new",  label: "TikTok 조회수 증가",  weight: 1.5, min_daily: 1000, zero_fill: false}
+    - {key: "wikipedia:views",          label: "위키백과",          weight: 0.5, min_daily: 20,   zero_fill: false}
+  baseline_weeks: 8        # 비교 기준: 직전 8주 평균
+  rise_threshold: 0.30     # +30% 이상 = 상승
+  fall_threshold: -0.30    # -30% 이하 = 하락
+  z_threshold: 2.0         # 평소 변동폭 대비 2σ 이상이어야 의미 있는 변화
+  spike_ratio: 3.0         # 하루 값이 평소의 3배 이상 = 급등일
+  min_coverage_days: 4     # 이번 주 7일 중 최소 4일 데이터가 있어야 계산
+
+llm:
+  enabled: true            # ANTHROPIC_API_KEY(또는 ant auth login)가 없으면 자동으로 규칙 기반으로 동작
+  model: claude-opus-5-5
+  effort: medium
+  classify_trending: true  # 인기 검색어/영상 제목이 음식인지 LLM으로 판별 (신규 음식 발견용)
+
+report:
+  top_n: 20
+  explain_top: 10          # 원인 분석할 상승/하락 키워드 수

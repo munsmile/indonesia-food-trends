@@ -1,0 +1,82 @@
+# 키워드 사전 (PDF 프로세스 1단계: 목표 정의 → 키워드 사전)
+# id: 고유 id / name: 표시 이름 / terms: 검색어 (첫 번째가 대표 검색어)
+# wiki: 인도네시아어 위키백과 문서 제목 (없으면 null) / hashtag: 인스타그램 해시태그 (없으면 null)
+# exclude: 이 표현이 들어간 기사·제목은 음식이 아닌 것으로 보고 제외 (동음이의어 대응)
+# category: main(식사) / snack(간식·디저트) / drink(음료) / foreign(해외 음식)
+# 대시보드에서 추가한 키워드는 keywords_custom.yaml에 따로 저장됩니다.
+foods:
+  # ── 식사 ──
+  - {id: nasi-goreng,   name: Nasi Goreng,   category: main, terms: [nasi goreng],   wiki: Nasi goreng,   hashtag: nasigoreng}
+  - {id: mie-goreng,    name: Mie Goreng,    category: main, terms: [mie goreng, mi goreng], wiki: Mi goreng, hashtag: miegoreng}
+  - {id: rendang,       name: Rendang,       category: main, terms: [rendang],       wiki: Rendang,       hashtag: rendang, exclude: [majalengka, kecamatan rendang]}
+  - {id: sate,          name: Sate,          category: main, terms: [sate, satay],   wiki: Sate,          hashtag: sateayam, exclude: [satellite]}
+  - {id: bakso,         name: Bakso,         category: main, terms: [bakso],         wiki: Bakso,         hashtag: bakso}
+  - {id: soto-ayam,     name: Soto Ayam,     category: main, terms: [soto ayam],     wiki: Soto ayam,     hashtag: sotoayam}
+  - {id: soto,          name: Soto,          category: main, terms: [soto],          wiki: Soto,          hashtag: soto}
+  - {id: gado-gado,     name: Gado-gado,     category: main, terms: [gado-gado, gado gado], wiki: Gado-gado, hashtag: gadogado}
+  - {id: nasi-padang,   name: Nasi Padang,   category: main, terms: [nasi padang],   wiki: Nasi Padang,   hashtag: nasipadang}
+  - {id: nasi-uduk,     name: Nasi Uduk,     category: main, terms: [nasi uduk],     wiki: Nasi uduk,     hashtag: nasiuduk}
+  - {id: nasi-kuning,   name: Nasi Kuning,   category: main, terms: [nasi kuning],   wiki: Nasi kuning,   hashtag: nasikuning}
+  - {id: nasi-liwet,    name: Nasi Liwet,    category: main, terms: [nasi liwet],    wiki: Nasi liwet,    hashtag: nasiliwet}
+  - {id: nasi-campur,   name: Nasi Campur,   category: main, terms: [nasi campur],   wiki: Nasi campur,   hashtag: nasicampur}
+  - {id: nasi-bakar,    name: Nasi Bakar,    category: main, terms: [nasi bakar],    wiki: null,          hashtag: nasibakar}
+  - {id: ayam-geprek,   name: Ayam Geprek,   category: main, terms: [ayam geprek],   wiki: Ayam geprek,   hashtag: ayamgeprek}
+  - {id: ayam-penyet,   name: Ayam Penyet,   category: main, terms: [ayam penyet],   wiki: Ayam penyet,   hashtag: ayampenyet}
+  - {id: ayam-bakar,    name: Ayam Bakar,    category: main, terms: [ayam bakar],    wiki: Ayam bakar,    hashtag: ayambakar}
+  - {id: ikan-bakar,    name: Ikan Bakar,    category: main, terms: [ikan bakar],    wiki: Ikan bakar,    hashtag: ikanbakar}
+  - {id: pecel-lele,    name: Pecel Lele,    category: main, terms: [pecel lele],    wiki: Pecel lele,    hashtag: pecellele}
+  - {id: rawon,         name: Rawon,         category: main, terms: [rawon],         wiki: Rawon,         hashtag: rawon}
+  - {id: gudeg,         name: Gudeg,         category: main, terms: [gudeg],         wiki: Gudeg,         hashtag: gudeg}
+  - {id: coto-makassar, name: Coto Makassar, category: main, terms: [coto makassar], wiki: Coto Makassar, hashtag: cotomakassar}
+  - {id: pempek,        name: Pempek,        category: main, terms: [pempek, empek-empek], wiki: Pempek, hashtag: pempek}
+  - {id: seblak,        name: Seblak,        category: main, terms: [seblak],        wiki: Seblak,        hashtag: seblak}
+  - {id: mie-ayam,      name: Mie Ayam,      category: main, terms: [mie ayam, mi ayam], wiki: Mi ayam,   hashtag: mieayam}
+  - {id: mie-aceh,      name: Mie Aceh,      category: main, terms: [mie aceh, mi aceh], wiki: Mi aceh,   hashtag: mieaceh}
+  - {id: bakmi,         name: Bakmi,         category: main, terms: [bakmi],         wiki: Bakmi,         hashtag: bakmi}
+  - {id: kwetiau,       name: Kwetiau,       category: main, terms: [kwetiau],       wiki: Kwetiau,       hashtag: kwetiau}
+  - {id: tempe,         name: Tempe,         category: main, terms: [tempe],         wiki: Tempe,         hashtag: tempegoreng, exclude: [mental tempe, arizona]}
+  - {id: opor-ayam,     name: Opor Ayam,     category: main, terms: [opor ayam],     wiki: Opor ayam,     hashtag: oporayam}
+  - {id: gulai,         name: Gulai,         category: main, terms: [gulai],         wiki: Gulai,         hashtag: gulai}
+  - {id: tongseng,      name: Tongseng,      category: main, terms: [tongseng],      wiki: Tongseng,      hashtag: tongseng}
+  - {id: sop-buntut,    name: Sop Buntut,    category: main, terms: [sop buntut],    wiki: Sup buntut,    hashtag: sopbuntut}
+  - {id: lontong,       name: Lontong,       category: main, terms: [lontong],       wiki: Lontong,       hashtag: lontong}
+  - {id: ketupat,       name: Ketupat,       category: main, terms: [ketupat],       wiki: Ketupat,       hashtag: ketupat}
+  - {id: tumpeng,       name: Tumpeng,       category: main, terms: [tumpeng],       wiki: Tumpeng,       hashtag: tumpeng}
+  - {id: bubur-ayam,    name: Bubur Ayam,    category: main, terms: [bubur ayam],    wiki: Bubur ayam,    hashtag: buburayam}
+  - {id: pecel,         name: Pecel,         category: main, terms: [pecel],         wiki: Pecel,         hashtag: pecel}
+  - {id: ketoprak,      name: Ketoprak,      category: main, terms: [ketoprak],      wiki: Ketoprak (makanan), hashtag: null}
+  # ── 간식·디저트 ──
+  - {id: martabak,      name: Martabak,      category: snack, terms: [martabak],     wiki: Martabak,      hashtag: martabak}
+  - {id: batagor,       name: Batagor,       category: snack, terms: [batagor],      wiki: Batagor,       hashtag: batagor}
+  - {id: siomay,        name: Siomay,        category: snack, terms: [siomay],       wiki: Siomay,        hashtag: siomay}
+  - {id: cireng,        name: Cireng,        category: snack, terms: [cireng],       wiki: Cireng,        hashtag: cireng}
+  - {id: cilok,         name: Cilok,         category: snack, terms: [cilok],        wiki: Cilok,         hashtag: cilok}
+  - {id: otak-otak,     name: Otak-otak,     category: snack, terms: [otak-otak],    wiki: Otak-otak,     hashtag: null}
+  - {id: gorengan,      name: Gorengan,      category: snack, terms: [gorengan],     wiki: Gorengan,      hashtag: gorengan}
+  - {id: pisang-goreng, name: Pisang Goreng, category: snack, terms: [pisang goreng], wiki: Pisang goreng, hashtag: pisanggoreng}
+  - {id: risoles,       name: Risoles,       category: snack, terms: [risoles],      wiki: Risoles,       hashtag: risoles}
+  - {id: lumpia,        name: Lumpia,        category: snack, terms: [lumpia],       wiki: Lumpia,        hashtag: lumpia}
+  - {id: rujak,         name: Rujak,         category: snack, terms: [rujak],        wiki: Rujak,         hashtag: rujak}
+  - {id: klepon,        name: Klepon,        category: snack, terms: [klepon],       wiki: Klepon,        hashtag: klepon}
+  - {id: kolak,         name: Kolak,         category: snack, terms: [kolak],        wiki: Kolak,         hashtag: kolak}
+  - {id: nastar,        name: Nastar,        category: snack, terms: [nastar],       wiki: Nastar,        hashtag: nastar}
+  - {id: kastengel,     name: Kastengel,     category: snack, terms: [kastengel],    wiki: Kastengel,     hashtag: kastengel}
+  - {id: putri-salju,   name: Putri Salju,   category: snack, terms: [putri salju],  wiki: null,          hashtag: putrisalju}
+  - {id: kue-keranjang, name: Kue Keranjang, category: snack, terms: [kue keranjang], wiki: Kue keranjang, hashtag: kuekeranjang}
+  - {id: cromboloni,    name: Cromboloni,    category: snack, terms: [cromboloni],   wiki: null,          hashtag: cromboloni}
+  - {id: croffle,       name: Croffle,       category: snack, terms: [croffle],      wiki: null,          hashtag: croffle}
+  - {id: mochi,         name: Mochi,         category: snack, terms: [mochi],        wiki: Mochi,         hashtag: mochi}
+  - {id: dimsum,        name: Dimsum,        category: snack, terms: [dimsum, dim sum], wiki: Dim sum,    hashtag: dimsum}
+  # ── 음료 ──
+  - {id: es-cendol,     name: Es Cendol,     category: drink, terms: [es cendol, cendol], wiki: Cendol,   hashtag: escendol}
+  - {id: es-teler,      name: Es Teler,      category: drink, terms: [es teler],     wiki: Es teler,      hashtag: esteler}
+  - {id: es-buah,       name: Es Buah,       category: drink, terms: [es buah],      wiki: null,       hashtag: esbuah}
+  - {id: es-kopi-susu,  name: Es Kopi Susu,  category: drink, terms: [es kopi susu, kopi susu], wiki: null, hashtag: eskopisusu}
+  - {id: es-teh,        name: Es Teh,        category: drink, terms: [es teh],       wiki: null,          hashtag: esteh}
+  - {id: matcha,        name: Matcha,        category: drink, terms: [matcha],       wiki: Matcha,        hashtag: matcha}
+  - {id: boba,          name: Boba,          category: drink, terms: [boba],         wiki: Teh susu mutiara, hashtag: boba}
+  # ── 해외 음식 ──
+  - {id: tteokbokki,    name: Tteokbokki,    category: foreign, terms: [tteokbokki, topokki], wiki: Tteokbokki, hashtag: tteokbokki}
+  - {id: ramen,         name: Ramen,         category: foreign, terms: [ramen],      wiki: Ramen,         hashtag: ramen}
+  - {id: sushi,         name: Sushi,         category: foreign, terms: [sushi],      wiki: Sushi,         hashtag: sushi}
+  - {id: mentai,        name: Mentai,        category: foreign, terms: [mentai],     wiki: null,          hashtag: mentai}
