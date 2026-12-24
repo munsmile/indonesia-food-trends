@@ -1,6 +1,7 @@
 """Shared HTTP session with retries."""
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 
 import requests
@@ -25,3 +26,11 @@ def get(url: str, **kw) -> requests.Response:
     r = session().get(url, **kw)
     r.raise_for_status()
     return r
+
+
+_SECRET_PARAM = re.compile(r"((?:key|access_token|token|api_key)=)[^&\s'\"]+", re.I)
+
+
+def redact(text: str) -> str:
+    """Remove API keys from URLs inside error messages (run log is published on the public site)."""
+    return _SECRET_PARAM.sub(r"\1***", text or "")

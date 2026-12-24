@@ -24,6 +24,7 @@ import numpy as np
 import pandas as pd
 
 from . import db
+from .http import redact
 from .analysis import SIGNAL_LABELS, analyze_week, load_daily, metric_cfgs
 from .causes import CAUSE_LABELS, CONF_LABELS
 from .config import REPORTS_DIR, ROOT, last_completed_week_end, load_keywords, now_wib, today_wib
@@ -77,6 +78,7 @@ def build(out: Path | None = None) -> Path:
     labels = {m["key"]: m["label"] for m in metric_cfgs()} | {"trending:appearances": "급상승 목록 등장"}
     rep = _latest_report()
     with db.session() as conn:
+        db.scrub_run_messages(conn)
         weekly = _table(conn, last_completed_week_end())
         rolling = _table(conn, today_wib() - timedelta(days=1))
         _write(d / "summary.json", {
@@ -114,7 +116,7 @@ def build(out: Path | None = None) -> Path:
             "WHERE is_food=1 AND date>=? ORDER BY date DESC, best_rank LIMIT 300",
             ((end - timedelta(days=7)).isoformat(),))])
         _write(d / "status.json", {
-            "runs": [dict(r) for r in conn.execute(
+            "runs": [dict(r) | {"message": redact(r["message"])} for r in conn.execute(
                 "SELECT source, status, n_items, started_at, finished_at, substr(message,1,200) message "
                 "FROM runs ORDER BY id DESC LIMIT 80")],
             "daily": [dict(r) for r in conn.execute(
@@ -159,7 +161,7 @@ def save_exploration(conn, data: dict, stats: dict, report_md: str, by: str) -> 
         "articles": [{k: a.get(k) for k in ("pub_date", "title", "publisher", "url")} for a in data.get("articles", [])[:30]],
         "youtube": [{"title": v["title"], "views": v.get("views"), "channel": v["channel"],
                      "url": f"https://www.youtube.com/watch?v={v['id']}"} for v in data.get("youtube", [])[:10]],
-        "errors": data.get("errors", {}),
+        "errors": {k: redact(str(v)) for k, v in data.get("errors", {}).items()},
     }
     db.kv_set(conn, f"explore:{slug}", _clean(obj))
     return slug

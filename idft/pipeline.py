@@ -13,7 +13,8 @@ import traceback
 from datetime import timedelta
 
 from . import db, food_filter, llm
-from .collectors import COLLECTORS, SKIP_ERRORS
+from .collectors import COLLECTORS, SKIP_ERRORS, Skip
+from .http import redact
 from .collectors.manual import derive_cumulative
 from .config import load_keywords, settings, today_wib
 
@@ -30,6 +31,7 @@ def collect_all(only: list[str] | None = None, force: bool = False) -> list[dict
         conn.execute("UPDATE runs SET status='aborted', message='process ended before finishing' "
                      "WHERE status='running' AND started_at < ?",
                      ((db.now_wib() - timedelta(hours=2)).isoformat(timespec="seconds"),))
+        db.scrub_run_messages(conn)
         for name, fn in COLLECTORS.items():
             cfg = settings()["sources"].get(name, {})
             if only and name not in only:
@@ -45,13 +47,16 @@ def collect_all(only: list[str] | None = None, force: bool = False) -> list[dict
                 conn.commit()
                 db.finish_run(conn, run_id, "ok", n)
                 results.append({"source": name, "status": "ok", "items": n})
+            except Skip as e:
+                db.finish_run(conn, run_id, "skipped", 0, str(e))
+                results.append({"source": name, "status": "skipped", "message": str(e)})
             except SKIP_ERRORS as e:
                 db.finish_run(conn, run_id, "not_configured", 0, str(e))
                 results.append({"source": name, "status": "not_configured", "message": str(e)})
             except Exception as e:  # keep going with other sources
                 conn.rollback()
                 db.finish_run(conn, run_id, "error", 0, f"{e}\n{traceback.format_exc()[-1500:]}")
-                results.append({"source": name, "status": "error", "message": str(e)})
+                results.append({"source": name, "status": "error", "message": redact(str(e))})
         post = process(conn)
         results.append({"source": "post-processing", "status": "ok", **post})
     return results

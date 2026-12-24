@@ -1,4 +1,10 @@
 """Collector registry: source name -> callable(conn, keywords) -> n_items."""
+
+
+class Skip(Exception):
+    """Raised by a collector that has nothing to do this run (e.g. already done for the quota day)."""
+
+
 from . import google_trends, instagram, news, wikipedia, youtube
 
 COLLECTORS = {

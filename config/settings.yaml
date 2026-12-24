@@ -38,8 +38,9 @@ sources:
     discovery_queries: ["kuliner viral", "makanan viral", "resep viral", "jajanan viral", "minuman viral"]
   youtube_search:         # YouTube Data API: 키워드별 최근 7일 영상 (YOUTUBE_API_KEY 필요)
     enabled: true
-    frequency: daily
+    frequency: each_run    # 실제 검색은 YouTube 할당량 하루(미국 태평양 자정 = 15:00 WIB 리셋)에 1번만
     days: 7
+    daily_unit_budget: 9500  # 무료 10,000 units/일 중 사용 한도 (search 100 + videos 1 per 키워드)
   youtube_popular:        # YouTube 인도네시아 인기 동영상 (YOUTUBE_API_KEY 필요)
     enabled: true
     frequency: each_run

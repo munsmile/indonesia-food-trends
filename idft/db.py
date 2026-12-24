@@ -144,11 +144,22 @@ def start_run(conn, source: str) -> int:
 
 
 def finish_run(conn, run_id: int, status: str, n_items: int = 0, message: str = "") -> None:
+    from .http import redact
     conn.execute(
         "UPDATE runs SET finished_at=?, status=?, n_items=?, message=? WHERE id=?",
-        (now_wib().isoformat(timespec="seconds"), status, n_items, message[:2000], run_id),
+        (now_wib().isoformat(timespec="seconds"), status, n_items, redact(message)[:2000], run_id),
     )
     conn.commit()
+
+
+def scrub_run_messages(conn) -> int:
+    """Redact keys from messages written before redaction existed."""
+    from .http import redact
+    rows = [(redact(r["message"]), r["id"]) for r in conn.execute(
+        "SELECT id, message FROM runs WHERE message LIKE '%key=%' OR message LIKE '%token=%'")]
+    rows = [(m, i) for m, i in rows if "=***" in m]
+    conn.executemany("UPDATE runs SET message=? WHERE id=?", rows)
+    return len(rows)
 
 
 def ran_ok_today(conn, source: str) -> bool:

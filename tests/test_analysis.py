@@ -76,3 +76,30 @@ def test_news_term_overlap():
     assert _belongs("Sambal pecel khas Madiun", k["pecel"])
     assert not _belongs("Soto Ayam Lamongan", k["soto"])
     assert not _belongs("Jalan Pacu Rendang Majalengka Rusak", k["rendang"])
+
+
+def test_redact_keys():
+    from idft.http import redact
+    msg = "Max retries exceeded with url: /youtube/v3/search?key=AIzaSyFAKE123&part=snippet&q=x (Caused by 429)"
+    out = redact(msg)
+    assert "AIzaSyFAKE123" not in out and "key=***&part=snippet" in out
+
+
+def test_youtube_quota_budget(monkeypatch):
+    from idft.collectors import Skip, youtube
+
+    class R:
+        status_code, ok = 200, True
+        def json(self):
+            return {"items": []}
+
+    calls = []
+    monkeypatch.setenv("YOUTUBE_API_KEY", "fake")
+    monkeypatch.setattr(youtube.requests, "get", lambda *a, **k: calls.append(1) or R())
+    conn = db.connect()
+    kws = [{"id": f"k{i}", "terms": [f"k{i}"], "exclude": []} for i in range(120)]
+    n = youtube.collect_search(conn, kws)
+    assert n == 95 and len(calls) == 95          # 9,500-unit budget / 100 per search (no videos call: empty results)
+    with pytest.raises(Skip):                      # same quota day -> no second search pass
+        youtube.collect_search(conn, kws)
+    conn.close()
