@@ -120,12 +120,12 @@ def collect_search(conn, keywords: list[dict]) -> int:
         top += [{"title": v["title"], "url": f"https://www.youtube.com/watch?v={v['id']}", "rank": i + 1,
                  "traffic": str(v.get("views")), "detail": {"keyword": k["id"], "channel": v["channel"]}}
                 for i, v in enumerate(sorted(vids, key=lambda x: -x.get("views", 0))[:3])]
+    if stopped and not rows:  # quota already used up elsewhere: try again after the next reset
+        raise Skip(stopped)
     db.record_observations(conn, "youtube_search", rows)
     db.upsert_trending(conn, "youtube_search", top)
     db.save_raw("youtube_search", raw)
     db.kv_set(conn, "yt_search_day", day)
-    if stopped and not rows:
-        raise QuotaExceeded(stopped)
     return len(rows) // 2
 
 
